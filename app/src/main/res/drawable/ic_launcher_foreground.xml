@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 自适应图标前景：黑胶唱片 + 白色标签 + 中心孔（安全区内） -->
+    <path
+        android:fillColor="#1C1E21"
+        android:pathData="M54,30 a24,24 0 1,0 0,48 a24,24 0 1,0 0,-48z" />
+    <path
+        android:fillColor="#2B2E32"
+        android:pathData="M54,34 a20,20 0 1,0 0,40 a20,20 0 1,0 0,-40z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,43 a11,11 0 1,0 0,22 a11,11 0 1,0 0,-22z" />
+    <path
+        android:fillColor="#1C1E21"
+        android:pathData="M54,53.2 a1.6,1.6 0 1,0 0,3.2 a1.6,1.6 0 1,0 0,-3.2z" />
+    <!-- 克制的唱臂：轴心在唱片右上方，圆头细线落至标签外沿 -->
+    <path
+        android:fillColor="@android:color/transparent"
+        android:strokeColor="#3B7DE0"
+        android:strokeWidth="2.4"
+        android:strokeLineCap="round"
+        android:pathData="M72.5,32 L67,51" />
+    <path
+        android:fillColor="#3B7DE0"
+        android:pathData="M72.5,29.2 a2.8,2.8 0 1,0 0,5.6 a2.8,2.8 0 1,0 0,-5.6z" />
+</vector>

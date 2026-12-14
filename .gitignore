@@ -1,0 +1,20 @@
+/build
+/.gradle
+/app/build
+/local.properties
+/.idea
+*.iml
+.DS_Store
+
+# 签名密钥绝不入库：请放在本地并自行配置 signingConfig
+keystore.jks
+*.jks
+*.keystore
+/app/.cxx
+
+# 发布签名：绝不入库
+signing.properties
+/.kotlin
+
+# 内部开发记忆，不随公开仓库发布
+/dev-memory

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<lint>
+    <!--
+      Widgets.kt 里的拟物绘制分支为了让「灰蓝 / 纸白」两套画法在源码里左右对照，
+      大面积使用了深层缩进。SuspiciousIndentation 会把这些纯格式差异误报成
+      "语句可能不在 if 里"（其中还包括 onAttachedToWindow 里的普通赋值）。
+      这里只关掉这一项纯格式检查；其余错误仍然会让发布构建失败。
+    -->
+    <issue id="SuspiciousIndentation" severity="ignore" />
+
+    <!-- 直出通道必须引导用户关闭电池优化，属于产品必需行为（非 Play 分发）。 -->
+    <issue id="BatteryLife" severity="informational" />
+
+    <!--
+      bit-perfect 直出依赖 ARM 设备上的 USB/AAudio 实测链路，只发布 ARM 两种 ABI；
+      ChromeOS x86_64 不在支持范围，故不新增 x86_64 原生构建。
+    -->
+    <issue id="ChromeOsAbiSupport" severity="ignore" />
+
+    <!-- minSdk 26 起就支持的系统媒体通知图标，无需再兼容更老的 API。 -->
+    <issue id="LockedOrientationActivity" severity="ignore" />
+    <issue id="DiscouragedApi" severity="ignore" />
+</lint>

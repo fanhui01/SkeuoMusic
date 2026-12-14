@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 通用回退 -->
+    <string name="util_unknown_artist">未知歌手</string>
+    <string name="util_unknown_album">未知专辑</string>
+
+    <!-- 下载 -->
+    <string name="util_download_login_required">登录后才能下载</string>
+    <string name="util_download_cancelled">已取消</string>
+    <string name="util_download_vip_only">仅会员可下载</string>
+    <string name="util_download_no_source">该曲目暂无可下载音源</string>
+    <string name="util_download_network_error">网络中断或链接已过期</string>
+    <string name="util_download_not_audio">服务器返回的不是音频文件</string>
+    <string name="util_download_save_failed">保存到音乐目录失败</string>
+    <string name="util_download_mp3_fallback">《%1$s》无无损音源，已存为 MP3</string>
+    <string name="util_download_failed_toast">《%1$s》：%2$s</string>
+    <string name="util_download_location">Music/%1$s/&lt;专辑&gt;</string>
+    <string name="util_download_untitled">未命名</string>
+
+    <!-- 本地曲库 -->
+    <string name="util_local_read_folder_failed">无法读取文件夹</string>
+    <string name="util_local_scan_failed">扫描失败</string>
+
+    <!-- 任务调度 -->
+    <string name="util_task_timeout">任务超时</string>
+    <string name="util_yesterday_time">昨天 %1$s</string>
+
+    <!-- 调试日志 -->
+    <string name="util_buglog_share_subject">拟物音乐 调试日志</string>
+    <string name="util_buglog_share_title">分享日志</string>
+
+    <!-- USB 音频 -->
+    <string name="util_usb_audio_default_name">USB DAC</string>
+</resources>

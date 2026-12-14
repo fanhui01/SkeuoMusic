@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- 图标无障碍名称 -->
+    <string name="w_icon_comment">评论</string>
+    <string name="w_icon_search">搜索</string>
+    <string name="w_icon_user">我的</string>
+    <string name="w_icon_note">唱片机</string>
+    <string name="w_icon_heart">喜欢</string>
+    <string name="w_icon_back">返回</string>
+    <string name="w_icon_refresh">刷新</string>
+    <string name="w_icon_power">退出登录</string>
+    <string name="w_icon_arrow_right">下一步</string>
+    <string name="w_icon_checked">已选中</string>
+    <string name="w_icon_usb">USB 独占</string>
+    <string name="w_icon_album">专辑</string>
+    <string name="w_icon_order">顺序播放</string>
+    <string name="w_icon_shuffle">随机播放</string>
+    <string name="w_icon_repeat">单曲循环</string>
+    <string name="w_icon_settings">设置</string>
+    <string name="w_icon_play">播放</string>
+    <string name="w_icon_pause">暂停</string>
+    <string name="w_icon_prev">上一首</string>
+    <string name="w_icon_next">下一首</string>
+    <string name="w_icon_fallback">按钮</string>
+
+    <!-- 音质拨轮 -->
+    <string name="w_quality_std">STD</string>
+    <string name="w_quality_hq">HQ</string>
+    <string name="w_quality_sq">SQ</string>
+    <string name="w_quality_hires">HI-RES</string>
+    <string name="w_quality_current">音质选择，当前 %1$s</string>
+    <string name="w_quality_locked">本地文件音质不可调</string>
+
+    <!-- 红心按钮 -->
+    <string name="w_heart_like">喜欢</string>
+    <string name="w_heart_unlike">取消喜欢</string>
+
+    <!-- 唱盘 -->
+    <string name="w_vinyl_placeholder_note">♪</string>
+
+    <!-- LCD 显示屏 -->
+    <string name="w_lcd_codec_default">MP3</string>
+    <string name="w_lcd_track">TRACK %1$02d</string>
+    <string name="w_lcd_track_none" tools:ignore="TypographyDashes">TRACK --</string>
+    <string name="w_lcd_spec_codec">%1$s %2$s</string>
+    <string name="w_lcd_now_playing">%1$s - %2$s</string>
+    <string name="w_lcd_time">%1$s/%2$s</string>
+    <string name="w_lcd_time_spaced">%1$s / %2$s</string>
+    <string name="w_lcd_time_unknown">--:--</string>
+    <string name="w_lcd_standby">待机中</string>
+    <string name="w_lcd_artist_empty">—</string>
+
+    <!-- 歌词空态 -->
+    <string name="w_lyrics_empty">暂无歌词</string>
+    <string name="w_lyrics_empty_sub">纯音乐，或这首歌暂时没有歌词</string>
+
+    <!-- 下载按钮 -->
+    <string name="w_download">下载</string>
+    <string name="w_download_done">《%1$s》已下载</string>
+    <string name="w_download_in_progress">正在下载中</string>
+    <string name="w_download_started">开始下载：%1$s</string>
+
+    <!-- 状态提示（HintView 的忙碌前缀与图标分类关键词） -->
+    <string name="w_hint_busy_prefix">正在</string>
+    <string name="w_hint_kw_more">更多</string>
+    <string name="w_hint_kw_found">找到</string>
+    <string name="w_hint_kw_search">检索</string>
+    <string name="w_hint_kw_comment">评论</string>
+    <string name="w_hint_kw_album">专辑</string>
+    <string name="w_hint_kw_playlist">歌单</string>
+    <string name="w_hint_kw_play_song">播放一首歌</string>
+    <string name="w_hint_kw_fail">失败</string>
+    <string name="w_hint_kw_error">错误</string>
+
+    <!-- 列表行 -->
+    <string name="w_comment_likes">♥ %1$d</string>
+    <string name="w_comment_avatar_fallback">评论者头像</string>
+    <string name="w_comment_avatar_user">%1$s的头像</string>
+    <string name="w_song_artist_album">%1$s · %2$s</string>
+    <string name="w_song_reason_tail">%1$s\u0020\u0020%2$s</string>
+    <string name="w_monogram_fallback">?</string>
+    <string name="w_playlist_daily_count">今日 %1$d 首 · 每天更新</string>
+    <string name="w_playlist_daily_update">每天更新</string>
+    <string name="w_playlist_count">%1$d 首</string>
+    <string name="w_playlist_year_count">%1$s · %2$d 首</string>
+    <string name="w_playlist_count_creator">%1$d 首 · %2$s</string>
+    <string name="w_playlist_year_count_creator">%1$s · %2$d 首 · %3$s</string>
+    <string name="w_playlist_special_badge">♥</string>
+    <string name="w_daily_badge_label">每日</string>
+
+    <!-- 强调色预设名称 -->
+    <string name="w_accent_playback_red">播放红</string>
+    <string name="w_accent_pantone_blue">潘通经典蓝</string>
+    <string name="w_accent_klein_blue">克莱因蓝</string>
+    <string name="w_accent_tiffany_blue">蒂芙尼蓝</string>
+    <string name="w_accent_periwinkle">长春花蓝</string>
+    <string name="w_accent_coral">珊瑚橙</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 播放服务通知 -->
+    <string name="player_channel_playback">播放控制</string>
+    <string name="player_notification_preparing">准备中…</string>
+    <string name="player_action_prev">上一首</string>
+    <string name="player_action_pause">暂停</string>
+    <string name="player_action_play">播放</string>
+    <string name="player_action_next">下一首</string>
+
+    <!-- Player 错误与状态提示 -->
+    <string name="player_error_unknown">播放异常</string>
+    <string name="player_no_song">还没有歌曲，去「搜索」找一首</string>
+    <string name="player_no_copyright_or_vip">《%1$s》暂无版权或需 VIP</string>
+    <string name="player_get_url_failed">获取播放地址失败</string>
+    <string name="player_paused_incomplete">文件不完整，已暂停</string>
+    <string name="player_paused_net_down">网络中断，已暂停（点播放重试）</string>
+    <string name="player_cannot_play_file">%1$s，无法播放该文件</string>
+    <string name="player_direct_failed_fallback">直出失败，已回退：%1$s</string>
+    <string name="player_self_decode_failed_fallback">自解码失败，已回退系统解码：%1$s</string>
+    <string name="player_play_failed">播放失败：%1$s</string>
+
+    <!-- PcmEngine 错误与状态提示 -->
+    <string name="player_pcm_output_released">输出已释放</string>
+    <string name="player_pcm_net_interrupted">网络中断，已暂停</string>
+    <string name="player_pcm_file_incomplete">文件不完整，已暂停</string>
+    <string name="player_alac_missing_magic_cookie">ALAC 缺少 magic cookie</string>
+    <string name="player_alac_init_failed">ALAC 解码器初始化失败</string>
+    <string name="player_alac_invalid_spec">ALAC 规格无效 %1$d/%2$d</string>
+    <string name="player_no_audio_track">找不到音频轨</string>
+    <string name="player_unknown_codec">未知编码</string>
+    <string name="player_no_decoder">无可用解码器: %1$s</string>
+    <string name="player_decode_failed">解码失败</string>
+    <string name="player_audiotrack_create_failed">AudioTrack 无法创建</string>
+    <string name="player_usb_output_interrupted">USB 输出中断</string>
+    <string name="player_aaudio_output_interrupted">AAudio 输出中断</string>
+    <string name="player_audiotrack_output_interrupted">AudioTrack 输出中断</string>
+    <string name="player_output_stalled">输出端 3 秒无进展</string>
+</resources>

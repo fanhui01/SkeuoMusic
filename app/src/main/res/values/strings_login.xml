@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 本地曲库 -->
+    <string name="login_local_library">本地曲库</string>
+    <string name="login_rescan">重新扫描</string>
+    <string name="login_default_nickname">网易云用户</string>
+    <string name="login_user_id">用户 ID %1$d</string>
+    <string name="login_my_playlists">我的歌单</string>
+    <string name="login_albums_by_year">专辑 · 按年份</string>
+    <string name="login_no_songs_hint">还没有歌曲，请到设置里选择文件夹</string>
+    <string name="login_local_stats">%1$d 张专辑 · %2$d 首 · 按年份排列</string>
+    <string name="login_select_folder_first">请先到设置里选择文件夹</string>
+    <string name="login_scanning">正在扫描…</string>
+    <string name="login_local_songs_added">已收录 %1$d 首本地歌曲</string>
+    <string name="login_scan_failed">扫描失败：%1$s</string>
+    <string name="login_unknown_reason">未知原因</string>
+
+    <!-- 歌单 -->
+    <string name="login_download">下载</string>
+    <string name="login_no_downloadable_songs">还没有可下载的曲目</string>
+    <string name="login_storage_permission_needed">请允许存储权限后再次点击</string>
+    <string name="login_added_to_download_queue">已加入 %1$d 首到下载队列</string>
+    <string name="login_all_already_downloaded">这些歌都已下载</string>
+    <string name="login_user_id_no_playlists">用户 ID %1$d · 暂无歌单</string>
+    <string name="login_user_id_playlists_load_failed">用户 ID %1$d · 歌单加载失败</string>
+    <string name="login_daily_recommend">每日推荐</string>
+    <string name="login_daily_loading">每日推荐 · 载入中…</string>
+    <string name="login_daily_load_failed">每日推荐 · 加载失败</string>
+    <string name="login_daily_load_failed_toast">每日推荐加载失败：%1$s</string>
+    <string name="login_daily_empty">每日推荐 · 今天还没有推荐</string>
+    <string name="login_daily_count">每日推荐 · %1$d 首</string>
+    <string name="login_playlist_empty">%1$s（暂无歌曲）</string>
+    <string name="login_playlist_song_count">%1$s · %2$d 首</string>
+    <string name="login_playlist_load_failed">歌单加载失败：%1$s</string>
+
+    <!-- 登录方式 -->
+    <string name="login_mode_qr">扫码</string>
+    <string name="login_mode_qr_desc">扫码登录</string>
+    <string name="login_mode_phone">手机号</string>
+    <string name="login_phone_login_title">手机号登录</string>
+    <string name="login_mode_cookie">Cookie</string>
+    <string name="login_cookie_login_desc">Cookie 登录</string>
+    <string name="login_intro">登录后可查看账号歌单、点红心、发评论</string>
+    <string name="login_qr_caption">网易云音乐 App 扫码登录</string>
+    <string name="login_qr_image_desc">登录二维码，请用网易云音乐 App 扫码</string>
+    <string name="login_qr_generating">正在生成二维码…</string>
+    <string name="login_phone_hint">手机号</string>
+    <string name="login_password_hint">密码</string>
+    <string name="login_cookie_section_title">浏览器 Cookie</string>
+    <string name="login_cookie_hint">粘贴 Cookie 串（含 MUSIC_U=…）</string>
+    <string name="login_paste_cookie_first">请先粘贴 Cookie</string>
+
+    <!-- 扫码流程 -->
+    <string name="login_qr_fetch_failed_retry">二维码获取失败，请重试</string>
+    <string name="login_qr_scan_hint">请用网易云音乐 App 扫码</string>
+    <string name="login_qr_render_failed">二维码渲染失败</string>
+    <string name="login_qr_fetch_failed">二维码获取失败：%1$s</string>
+    <string name="login_qr_expired_refresh">二维码已过期，请刷新</string>
+    <string name="login_qr_scanned_confirm">扫码成功，请在 App 中确认登录</string>
+    <string name="login_qr_confirm_in_app">请在 App 中确认登录</string>
+    <string name="login_qr_expired_tap_refresh">二维码已过期，请点刷新</string>
+
+    <!-- 登录结果 -->
+    <string name="login_fill_phone_password">请填写手机号和密码</string>
+    <string name="login_logging_in">正在登录…</string>
+    <string name="login_login_failed">登录失败：%1$s</string>
+    <string name="login_cookie_invalid">Cookie 无效</string>
+    <string name="login_cookie_verify_failed">无法验证 Cookie：%1$s</string>
+    <string name="login_network_error">网络错误</string>
+    <string name="login_login_not_effective">登录未生效，请重新扫码或粘贴 Cookie</string>
+    <string name="login_login_success">登录成功</string>
+    <string name="login_logged_out">已退出登录</string>
+</resources>

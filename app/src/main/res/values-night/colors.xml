@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 夜间仅覆盖启动页与图标底板，避免闪灰白；其余颜色沿用 values/colors.xml -->
+    <color name="window_bg">#12151A</color>
+    <color name="icon_bg">#1C2027</color>
+</resources>

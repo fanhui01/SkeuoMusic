@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Flyme 状态栏歌词 logo：黑胶圆底 + 白色单音符（自绘，致敬网易云的视觉风格） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- 圆底 -->
+    <path
+        android:fillColor="#17191C"
+        android:pathData="M12,2.4 a9.6,9.6 0 1,0 0,19.2 a9.6,9.6 0 1,0 0,-19.2z" />
+    <!-- 唱片纹理 -->
+    <path
+        android:strokeColor="#5A31363C"
+        android:strokeWidth="0.7"
+        android:pathData="M12,5.6 a6.4,6.4 0 1,0 0,12.8 a6.4,6.4 0 1,0 0,-12.8z" />
+    <path
+        android:strokeColor="#5A31363C"
+        android:strokeWidth="0.5"
+        android:pathData="M12,3.8 a8.2,8.2 0 1,0 0,16.4 a8.2,8.2 0 1,0 0,-16.4z" />
+    <!-- 白色单音符 -->
+    <group android:scaleX="0.82" android:scaleY="0.82" android:pivotX="12" android:pivotY="12">
+        <group android:translateX="8.6" android:translateY="17.4" android:rotation="-14">
+            <path
+                android:fillColor="#FFFFFF"
+                android:pathData="M-3.5,0 a3.5,2.6 0 1,0 7,0 a3.5,2.6 0 1,0 -7,0z" />
+        </group>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M10.7,17.2 L10.7,4.6 L12.7,4.6 L12.7,17.2 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M12.4,4.2 C16.4,5.1 18.1,8.1 17.2,11 C16.5,8.7 15.1,7.4 12.6,6.7 Z" />
+    </group>
+</vector>

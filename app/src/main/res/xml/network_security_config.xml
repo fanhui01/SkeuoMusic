@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Android 9 起默认禁止明文流量。网易云部分 CDN 直链仍会下发 http://，
+  所以不能全局一刀切，只对网易云自己的媒体域放行：
+    · 126.net / 127.net / netease.com 及其子域（m701.music.126.net 等）
+    · 163.com 仅用于极少数老接口跳转
+  其余第三方域名一律要求 HTTPS，避免登录态或音频被中间人替换。
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">music.126.net</domain>
+        <domain includeSubdomains="true">126.net</domain>
+        <domain includeSubdomains="true">127.net</domain>
+        <domain includeSubdomains="true">netease.com</domain>
+        <domain includeSubdomains="true">music.163.com</domain>
+    </domain-config>
+</network-security-config>

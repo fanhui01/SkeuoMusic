@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- PlayerPage -->
+    <string name="pp_local_output">本机输出</string>
+    <string name="pp_exclusive_uac_toast">真独占（UAC） · %1$s</string>
+    <string name="pp_exclusive_aaudio_toast">真独占（AAudio） · %1$s</string>
+    <string name="pp_exclusive_failed_toast">未取得独占（%1$s）· 重新插拔 USB 解码器后会自动重试</string>
+    <string name="pp_turntable_desc">唱盘，点按播放或暂停，上下滑动切歌</string>
+    <string name="pp_lcd_desc">播放信息显示屏</string>
+    <string name="pp_lyrics_desc">歌词，可上下拖动浏览</string>
+    <string name="pp_mode_order">顺序播放</string>
+    <string name="pp_mode_shuffle">随机播放</string>
+    <string name="pp_mode_repeat">单曲循环</string>
+    <string name="pp_spec_main_format">%1$s / %2$s</string>
+    <string name="pp_spec_main_unknown">-- kHz / -- bit</string>
+    <string name="pp_chain_lock">LOCK</string>
+    <string name="pp_chain_src">SRC</string>
+    <string name="pp_chain_usb">USB</string>
+    <string name="pp_chain_aa">AA</string>
+    <string name="pp_sep_dot">\u0020·\u0020</string>
+    <string name="pp_bitrate_k">%1$dk</string>
+    <string name="pp_bitrate_bps">%1$dbps</string>
+    <string name="pp_direct_output">直出</string>
+    <string name="pp_status_exclusive">\u0020独占</string>
+    <string name="pp_status_shared">\u0020共享</string>
+    <string name="pp_sep_arrow">\u0020→\u0020</string>
+    <string name="pp_no_codec">—</string>
+    <string name="pp_spec_dash">--</string>
+    <string name="pp_lcd_spec_format">%1$s/%2$s</string>
+    <string name="pp_no_album_info">这首歌没有专辑信息</string>
+    <string name="pp_usb_disconnected_paused">USB 解码器已断开，已暂停</string>
+    <string name="pp_usb_disconnected">USB 解码器已断开</string>
+    <string name="pp_usb_reconnected">已重新连接 USB 解码器，正在重建独占…</string>
+    <string name="pp_usb_permission_cancelled">USB 授权被取消，当前为共享输出</string>
+    <string name="pp_usb_dac_default">USB DAC</string>
+    <string name="pp_taking_over_usb_dac">正在接管 USB 解码器…（%1$s）</string>
+    <string name="pp_switching_exclusive_no_usb">正在切换独占直出…（未检测到 USB 解码器）</string>
+    <string name="pp_direct_output_off">已关闭直出</string>
+    <string name="pp_play_song_first">先播放一首歌</string>
+    <string name="pp_login_required_like">登录后才能点红心</string>
+    <string name="pp_syncing_likes">正在同步红心状态，请稍后再点</string>
+    <string name="pp_like_failed">红心操作失败，请检查网络或重新登录</string>
+    <string name="pp_lyrics_loading">正在载入歌词…</string>
+    <string name="pp_lyrics_empty">暂无歌词</string>
+    <string name="pp_lyrics_empty_sub">纯音乐，或这首歌暂时没有歌词</string>
+    <string name="pp_lyrics_failed">歌词加载失败</string>
+    <string name="pp_lyrics_failed_sub">网络不稳定，稍后再试</string>
+    <string name="pp_standby">待机中</string>
+    <string name="pp_usb_paused_stall">USB 输出暂停中…（后台播放被系统限制，回到前台即可恢复）</string>
+    <string name="pp_bg_frozen_tip">后台可能被系统冻结导致卡顿 · 点此允许后台运行</string>
+    <string name="pp_bg_permission_toast">请到系统设置里允许本 App 后台运行</string>
+
+    <!-- AlbumPage -->
+    <string name="album_play_all_desc">播放整张专辑</string>
+    <string name="album_no_playable_songs">还没有可播放的曲目</string>
+    <string name="album_download">下载</string>
+    <string name="album_no_downloadable_songs">还没有可下载的曲目</string>
+    <string name="album_storage_permission_needed">请允许存储权限后再次点击</string>
+    <string name="album_added_to_download_queue">已加入 %1$d 首到下载队列</string>
+    <string name="album_all_already_downloaded">这些歌都已下载</string>
+    <string name="album_no_album_info">没有专辑信息</string>
+    <string name="album_loading">正在载入…</string>
+    <string name="album_load_failed">专辑加载失败</string>
+    <string name="album_load_failed_retry">专辑加载失败，点此重试</string>
+    <string name="album_load_failed_toast">专辑加载失败：%1$s</string>
+    <string name="album_info_artist_year">%1$s · %2$s · %3$d 首</string>
+    <string name="album_info_with_prefix">%1$s · %2$d 首</string>
+    <string name="album_info_count">%1$d 首</string>
+    <string name="album_empty_songs">这张专辑还没有曲目</string>
+
+    <!-- CommentsPage -->
+    <string name="comments_headline_format">%1$s · %2$s</string>
+    <string name="comments_no_song_playing">还没有播放歌曲</string>
+    <string name="comments_play_song_first">请先在唱机或搜索页播放一首歌</string>
+    <string name="comments_empty">暂无评论</string>
+    <string name="comments_matching_netease">正在匹配网易云歌曲…</string>
+    <string name="comments_loading">正在读取评论…</string>
+    <string name="comments_no_comments_song">这首歌还没有评论</string>
+    <string name="comments_no_more">没有更多评论了</string>
+    <string name="comments_load_failed_retry">评论加载失败，点此重试</string>
+
+    <!-- SearchPage -->
+    <string name="search_hint">歌名 / 歌手</string>
+    <string name="search_local_empty_hint">本地曲库还没有歌曲，先去设置页扫描文件夹</string>
+    <string name="search_local_stats_sorted">本地曲库 · %1$d 首 · 按歌手排序</string>
+    <string name="search_enter_keyword">请输入关键词</string>
+    <string name="search_no_results">没有找到相关歌曲</string>
+    <string name="search_local_count">本地曲库 · %1$d 首</string>
+    <string name="search_searching">正在检索…</string>
+    <string name="search_no_more">没有更多了</string>
+    <string name="search_failed_retry">检索失败，点此重试</string>
+
+    <!-- MainActivity -->
+    <string name="main_title_player">唱片机</string>
+    <string name="main_title_search">搜索</string>
+    <string name="main_title_comments">评论</string>
+    <string name="main_title_mine">我的</string>
+    <string name="main_title_album">专辑</string>
+    <string name="main_title_settings">设置</string>
+    <string name="main_debug_log">LOG</string>
+    <string name="main_cannot_open_folder_picker">无法打开文件夹选择器</string>
+    <string name="main_no_storage_permission">没有存储权限，无法保存到音乐目录</string>
+    <string name="main_local_songs_added">已收录 %1$d 首本地歌曲</string>
+    <string name="main_scan_failed">扫描失败：%1$s</string>
+    <string name="main_unknown_reason">未知原因</string>
+    <string name="main_no_save_location">未选择保存位置</string>
+    <string name="main_log_saved">日志已保存</string>
+    <string name="main_save_failed">保存失败</string>
+</resources>

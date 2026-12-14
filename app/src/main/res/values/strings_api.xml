@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="api_unknown_track">未知曲目</string>
+    <string name="api_unknown_artist">未知歌手</string>
+    <string name="api_unknown_album">未知专辑</string>
+    <string name="api_anonymous_user">匿名用户</string>
+    <string name="api_unnamed_playlist">未命名歌单</string>
+    <string name="api_empty_response">空响应</string>
+    <string name="api_http_code">接口返回 %1$d</string>
+</resources>
