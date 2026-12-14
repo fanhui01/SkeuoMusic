@@ -31,6 +31,7 @@
     <string name="login_daily_count">每日推荐 · %1$d 首</string>
     <string name="login_playlist_empty">%1$s（暂无歌曲）</string>
     <string name="login_playlist_song_count">%1$s · %2$d 首</string>
+    <string name="login_playlist_loading_progress">%1$s · 载入中 %2$d/%3$d</string>
     <string name="login_playlist_load_failed">歌单加载失败：%1$s</string>
 
     <!-- 登录方式 -->

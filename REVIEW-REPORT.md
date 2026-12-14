@@ -23,7 +23,7 @@
 | lint 收口 | 61 DrawAllocation 真修（字段复用/尺寸缓存）、19 SetTextI18n、13 ViewConstructor、6 ClickableViewAccessibility、7 ObsoleteSdkInt、备份规则/ChromeOS/BatteryLife/TypographyDashes 全部清零（`No issues found.`） |
 | 构建脚本 | `kotlinOptions` → `kotlin { compilerOptions }`；AGP 9 / Gradle 9 / Kotlin 2.5 迁移因离线无法下载构件，步骤见 `docs/AGP9-MIGRATION.md` |
 | 测试 | PlaybackStore 6、PrefsCookie 8、Tasks 5、VisualMatrix 8、PcmResume 3、PaperTheme 2、PaperTexture 1 |
-| 修订（6.0.0） | 独占暂停恢复竞态修复（初始化中播放/onReady/AAudio PAUSING/UAC 唤醒/看门狗/焦点迟到回调）；纸白改为暖象牙纤维纸面 + 卡片纸纹 Shader |
+| 修订（6.0.0） | 独占暂停恢复竞态修复（初始化中播放/onReady/AAudio PAUSING/UAC 唤醒/看门狗/焦点迟到回调）；纸白改为暖象牙纤维纸面 + 卡片纸纹 Shader；歌单 >1000 首按完整 trackIds 分批补齐 song/detail 并按原顺序合并 |
 
 ## 5.7.0 设计系统冻结
 
@@ -142,13 +142,13 @@ export ANDROID_HOME=.../android-sdk
 | 项 | 结果 |
 |---|---|
 | `lintDebug` | ✅ 0 errors / 0 warnings / 0 hints（`No issues found.`） |
-| JVM 测试（debug） | ✅ **285 / 285** |
-| JVM 测试（release） | ✅ **285 / 285** |
+| JVM 测试（debug） | ✅ **290 / 290** |
+| JVM 测试（release） | ✅ **290 / 290** |
 | `assembleRelease` | ✅ arm64 / armeabi-v7a / universal 三包 |
 | JNI 符号 | ✅ **35** 个 `Java_com_skeuo` 全导出 |
 | 16 KB 页对齐 | ✅ LOAD 段 `Align = 0x4000` |
 | zipalign | ✅ `-P 16` 校验通过 |
-| 主包体积 | **≈413 KB**（arm64-v8a，压缩后） |
+| 主包体积 | **≈418 KB**（arm64-v8a，压缩后） |
 | 签名 | ⚠️ 当前环境无原始 `keystore.jks`，release 回退 **debug 证书**，仅用于测试安装 |
 
 > 真机未验证：USB claim/setInterface/control transfer/URB、关独占后驱动重绑、弱网/离线缓存命中。这些只能在硬件上确认。

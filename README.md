@@ -5,7 +5,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
-![APK](https://img.shields.io/badge/APK-~413%20KB-brightgreen)
+![APK](https://img.shields.io/badge/APK-~418%20KB-brightgreen)
 
 **SkeuoMusic（唱机）** 是一个从零手写的第三方网易云音乐安卓客户端：银灰拟物 UI、真实唱盘手势、
 自研 FLAC 解码，以及一套直接接管 USB DAC 的 **UAC bit-perfect 直出通道**。
@@ -66,11 +66,11 @@ Release 主包（arm64-v8a）约 **412 KB**，已开启 R8 full mode、资源收
 ### 工程
 
 - **零第三方运行时依赖**，Kotlin 2.2 + 原生 C++。
-- **应用体积**：Release 主包 ≈ 413 KB（arm64-v8a），universal ≈ 526 KB。
+- **应用体积**：Release 主包 ≈ 418 KB（arm64-v8a），universal ≈ 530 KB。
 - **安全**：Cookie 使用 AndroidKeyStore AES-GCM 加密存储（旧明文自动迁移，Keystore 不可用时回退明文）；
   请求日志脱敏；备份规则显式排除全部域。
 - **资源化**：431 条用户可见文案已全部抽到 `res/values/strings_*.xml`，无硬编码界面文本。
-- **质量门禁**：285 个 JVM / Robolectric 测试通过，`lintDebug` 为 `No issues found.`。
+- **质量门禁**：290 个 JVM / Robolectric 测试通过，`lintDebug` 为 `No issues found.`。
 - **16 KB 页对齐**：原生库显式 `-Wl,-z,max-page-size=16384`，兼容 Android 15+ 16 KB 页设备。
 
 已刻意砍掉：歌单管理、私信、动态、云盘、MV……只保留听歌真正需要的东西。
@@ -103,7 +103,7 @@ cd SkeuoMusic
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
 
-./gradlew test                  # 285 个 JVM / Robolectric 测试
+./gradlew test                  # 290 个 JVM / Robolectric 测试
 ./gradlew lintDebug             # 0 errors, 0 warnings
 ./gradlew assembleRelease       # 三份 Release APK
 ```
@@ -112,8 +112,8 @@ export ANDROID_HOME=/path/to/android-sdk
 
 | 产物 | 说明 |
 |---|---|
-| `app-arm64-v8a-release.apk` | 主包，只带 64 位原生库（≈ 413 KB） |
-| `app-universal-release.apk` | 通用包，arm64-v8a + armeabi-v7a（≈ 526 KB） |
+| `app-arm64-v8a-release.apk` | 主包，只带 64 位原生库（≈ 418 KB） |
+| `app-universal-release.apk` | 通用包，arm64-v8a + armeabi-v7a（≈ 530 KB） |
 | `app-armeabi-v7a-release.apk` | 纯 32 位包，一般不需要 |
 
 `test` 中的 `UiPreviewTest` / `VisualMatrixTest` 会把真实渲染截图写到 `/tmp/skeuo-preview/`，方便检查不同尺寸与深色主题。
@@ -150,7 +150,7 @@ SkeuoMusic/
 │   │   ├── util/               Download · LocalLibrary · Prefs · CookieCipher · Qr · BugLog …
 │   │   └── cpp/                usbdac.cpp（iso URB 直推）· aaudio_out.cpp · 内置解码器
 │   ├── src/main/res/           字符串资源（values/strings_*.xml）、图标、主题
-│   └── src/test/               285 个 JVM / Robolectric 测试与截图矩阵
+│   └── src/test/               290 个 JVM / Robolectric 测试与截图矩阵
 ├── docs/
 │   ├── HISTORY.md              版本迭代与缺陷修复记录
 │   ├── DESIGN-5.7.md           视觉设计规范（银盐唱机）

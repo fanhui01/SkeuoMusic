@@ -1,2 +1,2 @@
-ff53f706fb4f0c92a361aaf4837531616679f734311ca602da90080ce94681f3  SkeuoMusic-6.0.0-arm64-v8a.apk
-a0bf7286dc39ab5add5dcd50626f8576bddce2ce715f23c8c6a8d017b86c743a  SkeuoMusic-6.0.0-universal.apk
+92cfc3c5d3d917509ac8d1d967da0bb2a9bef23dc743632c27608d725bbe97cd  SkeuoMusic-6.0.0-arm64-v8a.apk
+0ec9c8a6b74d6a7aa9dacb5fc026670fa0762f2d3dc5c4c4d7895babd2949485  SkeuoMusic-6.0.0-universal.apk

@@ -67,7 +67,7 @@
 - `lintDebug` **0 errors / 0 warnings / 0 hints（No issues found.）**；release 三包正常；主包 ≈412 KB；JNI 35 个符号。
 - 未做：真机 USB 复验、正式签名/AAB、完整无障碍、AGP 9/Gradle 9/Kotlin 2.5 实际升级（离线阻塞）。
 
-### 6.0.0 修订（独占暂停恢复 + 纸白纤维纸面）
+### 6.0.0 修订（独占暂停恢复 + 纸白纤维纸面 + 歌单解除 1000 首上限）
 
 **独占播放：暂停后第一下播放被吞的排查与修复**
 
@@ -87,10 +87,17 @@
 - 标题栏/底部页签在纸白主题下透出宿主纸纹，只保留发丝线；凹槽改为更深的暖色内嵌，设置页也改用纸纹背景。
 - 新增 `PaperThemeTest`（色温/层次/底纹亮度差）与 `PaperTexturePreviewTest`（Robolectric NATIVE 出图 `/tmp/skeuo-preview/paper/4_纸纹_唱机.png`、`5_纸纹_设置.png`）；`PcmResumeTest` 覆盖初始化中播放、无输出失败、看门狗重置。
 
+**歌单解除 1000 首上限**
+
+- 网易云 `playlist/detail` 的 `tracks` 只返回前 1000 首，但 `trackIds` 是完整的。`Api.playlistDetail()` 现在在 `trackIds.size > tracks.size` 时，按每批 500 首查 `song/detail` 补齐剩余曲目，并按 `trackIds` 原始顺序合并；补齐失败时保留首屏 1000 首，不让整个歌单变空。
+- 批量详情通道：`/weapi/v3/song/detail`（`c` 参数）优先，失败回退明文 `/api/v3/song/detail`，最后按 100 首一批退回老版 `/api/song/detail?ids=[...]`；`maxLevelOf` 同时识别 v3 的 `hr/sq/h` 与旧版 `hrMusic/sqMusic/hMusic`。
+- `Likes.likedIds()` 兜底只取 `trackIds`，显式 `full = false` 不拉全量详情。
+- 登录页打开大歌单时标题实时显示「载入中 X/Y」进度，完成后显示完整曲目数；`PlaylistMergeTest` 5 例覆盖 >1000 合并、分批、乱序返回、补齐失败兜底与不可用曲目跳过。
+
 ### 验证（修订后）
 
-- JVM 测试 **285 / 285** 通过（debug + release）；`lintDebug` 仍为 `No issues found.`。
-- release 三包正常；主包 ≈413 KB、universal ≈526 KB；JNI 35 个符号、16 KB 对齐、debug 签名。
+- JVM 测试 **290 / 290** 通过（debug + release）；`lintDebug` 仍为 `No issues found.`。
+- release 三包正常；主包 ≈418 KB、universal ≈530 KB；JNI 35 个符号、16 KB 对齐、debug 签名。
 
 ## 5.7.0（设计系统冻结与内容页统一）
 

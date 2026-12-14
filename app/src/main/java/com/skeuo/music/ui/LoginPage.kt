@@ -567,7 +567,18 @@ class LoginPage(private val host: MainActivity) : LinearLayout(host), SkeuoPage 
         detailSkeleton.show()
 
         Tasks.then(
-            work = { Api.playlistDetail(pl.id) },
+            work = {
+                Api.playlistDetail(pl.id) { loaded, total ->
+                    // 超过 1000 首时逐批补齐：标题实时显示进度，避免大歌单长时间无反馈
+                    if (loaded < total) handler.post {
+                        if (inDetail && !detailDaily && detailPlaylistId == pl.id) {
+                            detailTitle.text = context.getString(
+                                R.string.login_playlist_loading_progress, pl.name, loaded, total
+                            )
+                        }
+                    }
+                }
+            },
             ok = { pair ->
                 if (detailPlaylistId != pl.id) return@then
                 detailSkeleton.hide()

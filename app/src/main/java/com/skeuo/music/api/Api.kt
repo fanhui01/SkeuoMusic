@@ -172,11 +172,11 @@ object Api {
         maxLevel = maxLevelOf(o)
     )
 
-    /** 音源上限：hrMusic / sqMusic / hMusic 是否存在 */
+    /** 音源上限：旧接口用 hrMusic/sqMusic/hMusic，v3 song/detail 用 hr/sq/h */
     private fun maxLevelOf(o: JSONObject): Int = when {
-        o.optJSONObject("hrMusic") != null -> 3
-        o.optJSONObject("sqMusic") != null -> 2
-        o.optJSONObject("hMusic") != null -> 1
+        o.optJSONObject("hrMusic") != null || o.optJSONObject("hr") != null -> 3
+        o.optJSONObject("sqMusic") != null || o.optJSONObject("sq") != null -> 2
+        o.optJSONObject("hMusic") != null || o.optJSONObject("h") != null -> 1
         else -> 0
     }
 
@@ -447,8 +447,61 @@ object Api {
         return out
     }
 
-    /** 歌单详情：返回 (歌曲, 全部曲目 id)，trackIds 用于红心状态判断 */
-    fun playlistDetail(playlistId: Long): Pair<List<Song>, List<Long>> {
+    /**
+     * 批量取歌曲详情（用于补齐 1000 首之后的歌单曲目）。
+     *
+     * 单次请求不超过 500 首；优先 WEAPI v3，失败再走明文 /api/v3/song/detail，
+     * 最后按 100 首一批退回老版 /api/song/detail。任一通道成功返回 songs 数组即止。
+     */
+    private fun songDetails(ids: List<Long>): List<Song> {
+        if (ids.isEmpty()) return emptyList()
+        val cJson = JSONArray().apply {
+            for (id in ids) put(JSONObject().apply { put("id", id) })
+        }.toString()
+        // ① WEAPI v3：POST 承载长 c 参数，不受 URL 长度限制
+        try {
+            val j = weapi("/weapi/v3/song/detail", JSONObject().apply {
+                put("c", cJson)
+                put("csrf_token", "")
+            })
+            val arr = j.optJSONArray("songs")
+            if (arr != null) return tracks(arr)
+        } catch (t: Throwable) {
+            BugLog.log("api", "song detail weapi fail n=${ids.size}: ${t.message}")
+        }
+        // ② 明文 v3（GET）：部分环境 WEAPI 被风控时可用
+        try {
+            val j = legacy("/api/v3/song/detail?c=${enc(cJson)}")
+            val arr = j.optJSONArray("songs")
+            if (arr != null) return tracks(arr)
+        } catch (t: Throwable) {
+            BugLog.log("api", "song detail v3 fail n=${ids.size}: ${t.message}")
+        }
+        // ③ 老版 ids 接口：URL 更短，按 100 首拆批
+        val out = ArrayList<Song>(ids.size)
+        for (chunk in ids.chunked(100)) {
+            try {
+                val j = legacy("/api/song/detail?ids=[${chunk.joinToString(",")}]")
+                j.optJSONArray("songs")?.let { out.addAll(tracks(it)) }
+            } catch (t: Throwable) {
+                BugLog.log("api", "song detail old fail n=${chunk.size}: ${t.message}")
+            }
+        }
+        return out
+    }
+
+    /**
+     * 歌单详情：返回 (歌曲, 全部曲目 id)。
+     *
+     * 网易云 playlist/detail 的 tracks 最多只给前 1000 首，但 trackIds 是完整的。
+     * 曲目超过 1000 时用缺失的 trackIds 分批查 song/detail 补齐，并按原歌单顺序合并。
+     * [onProgress] 在后台线程回调 (已载入可展示曲目数, trackIds 总数)，调用方自行切主线程。
+     */
+    fun playlistDetail(
+        playlistId: Long,
+        full: Boolean = true,
+        onProgress: ((Int, Int) -> Unit)? = null
+    ): Pair<List<Song>, List<Long>> {
         // 同上：网络失败要抛，页面已有 fail 分支负责提示
         val j = try {
             weapi("/weapi/v3/playlist/detail", JSONObject().apply {
@@ -470,6 +523,16 @@ object Api {
             }
         }
         if (ids.isEmpty()) songs.forEach { ids.add(it.id) }
+        if (full && ids.size > songs.size) {
+            val merged = mergePlaylistTracks(songs, ids, onProgress = onProgress) { chunk ->
+                songDetails(chunk)
+            }
+            BugLog.log(
+                "api",
+                "playlist $playlistId tracks ids=${ids.size} page=${songs.size} merged=${merged.size}"
+            )
+            return merged to ids
+        }
         return songs to ids
     }
 
@@ -594,7 +657,7 @@ object Api {
         // 兜底：从我喜欢的音乐歌单取 trackIds
         return try {
             val pl = userPlaylists(uid).firstOrNull { it.special == 5 } ?: return emptySet()
-            playlistDetail(pl.id).second.toHashSet()
+            playlistDetail(pl.id, full = false).second.toHashSet()
         } catch (t: Throwable) {
             null
         }
@@ -835,4 +898,51 @@ object Api {
         val p = j.optJSONObject("profile") ?: return null
         return Triple(p.optLong("userId"), p.optString("nickname"), p.optString("avatarUrl"))
     }
+}
+
+
+/**
+ * 把歌单首屏曲目与完整 trackIds 合并：缺失的 id 分批交给 [fetch] 拉详情，
+ * 最终按 trackIds 原始顺序输出。测试可注入 fetch 验证超过 1000 首的合并与分批。
+ */
+internal fun mergePlaylistTracks(
+    first: List<Song>,
+    ids: List<Long>,
+    batchSize: Int = 500,
+    onProgress: ((Int, Int) -> Unit)? = null,
+    fetch: (List<Long>) -> List<Song>
+): List<Song> {
+    if (ids.isEmpty()) return first
+    val byId = LinkedHashMap<Long, Song>(ids.size * 2)
+    for (s in first) byId[s.id] = s
+    val missing = ArrayList<Long>()
+    val seen = HashSet<Long>()
+    for (id in ids) {
+        if (id <= 0L || byId.containsKey(id)) continue
+        if (seen.add(id)) missing.add(id)
+    }
+    onProgress?.invoke(byId.size, ids.size)
+    var loaded = byId.size
+    var pos = 0
+    val step = batchSize.coerceAtLeast(1)
+    while (pos < missing.size) {
+        val end = minOf(pos + step, missing.size)
+        val chunk = missing.subList(pos, end)
+        val got = try {
+            fetch(chunk)
+        } catch (t: Throwable) {
+            BugLog.log("api", "playlist extra chunk fail n=${chunk.size}: ${t.message}")
+            emptyList()
+        }
+        for (s in got) {
+            if (s.id <= 0L) continue
+            if (byId.put(s.id, s) == null) loaded++
+        }
+        onProgress?.invoke(minOf(loaded, ids.size), ids.size)
+        pos = end
+    }
+    val ordered = ArrayList<Song>(ids.size)
+    for (id in ids) byId[id]?.let { ordered.add(it) }
+    // 拉取全部失败时保留首屏 1000 首，别让整个歌单变空
+    return if (ordered.size >= first.size) ordered else first
 }
