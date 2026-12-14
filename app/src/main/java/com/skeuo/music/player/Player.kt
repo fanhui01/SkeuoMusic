@@ -46,6 +46,8 @@ object Player {
     private var seekAt = 0L
     private var pendingSeek = -1
     private var focusRequest: AudioFocusRequest? = null
+    /** 最近一次申请焦点的时刻：用于忽略申请瞬间可能迟到的旧瞬时失焦回调 */
+    @Volatile private var focusRequestedAt = 0L
     private val listeners = CopyOnWriteArrayList<(Int, String) -> Unit>()
 
     /** 当前这首歌实际下发的流（音质 / 编码会随档位变化） */
@@ -621,6 +623,7 @@ object Player {
                 saveState(true)
             } else {
                 frozenPos = -1
+                pausedByFocus = false
                 requestFocus(ctx)
                 needleDrop(0.42f)
                 e.play()
@@ -1142,6 +1145,9 @@ object Player {
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
                 // 重建 USB 输出时系统会短暂抢一下焦点，忽略，避免刚开播就被暂停
                 if (isSwitching()) return@OnAudioFocusChangeListener
+                // 用户刚按播放、我们刚重新申请完焦点时，个别 ROM 会补发一条迟到的
+                // 瞬时失焦；此时尚未真正抢占焦点就被回调暂停，表现就是"要点两次播放"。
+                if (SystemClock.uptimeMillis() - focusRequestedAt < 600L) return@OnAudioFocusChangeListener
                 // 只有"本来在播"才记录为焦点暂停。手动暂停后播视频，焦点回来时绝不能自己响
                 if (!playing) {
                     pausedByFocus = false
@@ -1189,6 +1195,7 @@ object Player {
                 .setOnAudioFocusChangeListener(focusListener)
                 .build()
                 .also { focusRequest = it }
+            focusRequestedAt = SystemClock.uptimeMillis()
             am.requestAudioFocus(req)
             BugLog.log("player", if (usbExclusive) "focus req=exclusive" else "focus req=gain")
         } catch (t: Throwable) {
@@ -1549,9 +1556,12 @@ object Player {
                     emit(EV_STATE)
                     emit(EV_READY)
                     sync(ctx)
-                    // 重建输出但用户本来是暂停的：这里立刻停住，别"一重建就出声"
-                    if (!play) {
-                        pcm?.pause()
+                    // 重建输出但用户本来是暂停的：这里立刻停住，别"一重建就出声"。
+                    // 若用户在输出就绪前已经点了播放（当前 playing=true），不能再把它按回去，
+                    // 否则第一下播放会被 onReady 吞掉，要点第二次。
+                    val eng = pcm
+                    if (!play && eng != null && !eng.isPlaying) {
+                        eng.pause()
                         frozenPos = startAt
                         emit(EV_STATE)
                     }

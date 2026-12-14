@@ -52,7 +52,12 @@ class DarkThemeTest {
         Skin.setTheme(Skin.THEME_PAPER)
         Skin.onSystemNightChanged(true)
         assertEquals("手选纸白时系统夜间不应覆盖", Skin.THEME_PAPER, Skin.mode)
-        assertEquals(0xFFFFFFFF.toInt(), Skin.PAPER)
+        // 纸白主题是暖象牙纸色，不再是刺眼纯白
+        assertNotEquals(0xFFFFFFFF.toInt(), Skin.PAPER)
+        val r = (Skin.PAPER shr 16) and 0xFF
+        val g = (Skin.PAPER shr 8) and 0xFF
+        val bl = Skin.PAPER and 0xFF
+        assertTrue("纸白应偏暖（R ≥ G > B）", r >= g && g > bl)
     }
 
     @Test

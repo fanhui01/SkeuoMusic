@@ -414,32 +414,68 @@ class PcmEngine(
         wake = null
     }
 
+    /** 暂停/恢复后重置输出看门狗，避免拿暂停前的旧时间戳误判"3 秒无进展"再补一次 pause/resume */
+    private fun resetWatchdog() {
+        lastFramesSeen = -1L
+        lastFramesAt = 0L
+        lastWatchAt = 0L
+        nudgedAt = 0L
+    }
+
+    /**
+     * 恢复 AAudio 流。
+     *
+     * requestPause 是异步状态迁移：刚 pause 完立刻点播放时流可能还在 PAUSING，
+     * 此时 requestStart 会返回 INVALID_STATE。忽略返回值会让首下点击"没声"，
+     * 必须再点一次才真正启动。这里失败后短暂补重启一次，成功即止。
+     */
+    private fun startAa(h: Long) {
+        val r = try { AaOut.start(h) } catch (t: Throwable) { -1 }
+        if (r == 0) return
+        BugLog.log("aa", "requestStart=$r, retry in 60ms")
+        MAIN?.postDelayed({
+            if (!playing || released || aa != h) return@postDelayed
+            val r2 = try { AaOut.start(h) } catch (t: Throwable) { -1 }
+            if (r2 != 0) BugLog.log("aa", "requestStart retry=$r2")
+        }, 60L)
+    }
+
     fun play() {
+        if (released) return
         scrubbing = false
         frozenMs = -1
         playing = true
+        resetWatchdog()
         val hot = softPausedUntil > SystemClock.uptimeMillis()
         softPausedUntil = 0L
         MAIN?.removeCallbacks(hardStop)
         // 软暂停窗口内唤醒锁还握着，不必重取；真暂停过才需要重新拿
         if (!hot) acquireWake()
-        if (usbSink != null) {
+        val sink = usbSink
+        if (sink != null) {
+            // 先恢复 UAC 输出，再补后台占位流：声音立刻恢复，不排在 AudioTrack 构建后面
+            try { sink.resume() } catch (t: Throwable) { }
             startKeep()
-            try { usbSink?.resume() } catch (t: Throwable) { }
             return
         }
-        if (aa != 0L) {
-            try { AaOut.start(aa) } catch (t: Throwable) { }
+        val h = aa
+        if (h != 0L) {
+            startAa(h)
             return
         }
-        if (track != null) {
-            try { track?.play() } catch (t: Throwable) { }
+        val t = track
+        if (t != null) {
+            try { t.play() } catch (e: Throwable) { }
             return
         }
-        // 走到这里说明输出层已经不在了（被重建/释放过）。继续置 playing=true 只会
-        // 让界面显示"正在播放"却没有任何声音——交给上层重建输出才是对的。
+        // 输出还在初始化（首次起播 / 切独占重建中）：解码线程建好输出后会按 playing
+        // 开始喂数据。这里绝不能误判成"输出已释放"并把引擎拆掉，否则用户第一下点播放
+        // 会被吞掉，要点第二次重建引擎才能出声。
+        val th = thread
+        if (th != null && th.isAlive) return
+        // 解码线程已经不在了：继续置 playing=true 只会让界面显示"正在播放"却没有声音
         playing = false
-        if (!released) postMain { onFail(App.ctx.getString(R.string.player_pcm_output_released)) }
+        postMain { if (!released) onFail(App.ctx.getString(R.string.player_pcm_output_released)) }
     }
 
     fun pause() {
@@ -452,6 +488,7 @@ class PcmEngine(
             if (p >= 0) frozenMs = p
         }
         playing = false
+        resetWatchdog()
         // 输出端立刻静音。UAC 的原生层在 paused 状态下会把每个 URB 填零，
         // 既不产生 underrun 噪音，也不会占额外带宽。
         if (usbSink != null) {
@@ -535,7 +572,7 @@ class PcmEngine(
                 return
             }
             if (aa != 0L) {
-                try { AaOut.start(aa) } catch (t: Throwable) { }
+                startAa(aa)
             } else {
                 try { track?.play() } catch (t: Throwable) { }
             }

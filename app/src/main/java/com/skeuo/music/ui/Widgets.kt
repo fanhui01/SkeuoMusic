@@ -3034,9 +3034,12 @@ class NavBarView(context: Context, private var inset: Int) : View(context) {
                     val h = height.toFloat()
                     p.reset()
                     p.isAntiAlias = true
-                    // 纸白标题栏 + 一条发丝线
-                    p.color = Skin.PAPER
-                    c.drawRect(0f, 0f, w, h, p)
+                    // 纸白标题栏：纸纹来自宿主背景，这里只补一条发丝线；
+                    // 深色主题需要自己铺不透明底
+                    if (Skin.dark) {
+                        p.color = Skin.PAPER
+                        c.drawRect(0f, 0f, w, h, p)
+                    }
                     p.color = Skin.HAIRLINE
                     c.drawRect(0f, h - dp(1f).toFloat(), w, h, p)
 

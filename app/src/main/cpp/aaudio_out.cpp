@@ -120,7 +120,25 @@ JNIEXPORT jint JNICALL
 Java_com_skeuo_music_player_AaOut_start(JNIEnv *env, jobject thiz, jlong h) {
     Engine *e = (Engine *) (intptr_t) h;
     if (!e) return -1;
-    return (jint) AAudioStream_requestStart(e->stream);
+    aaudio_stream_state_t st = AAudioStream_getState(e->stream);
+    if (st == AAUDIO_STREAM_STATE_STARTED || st == AAUDIO_STREAM_STATE_STARTING) {
+        return AAUDIO_OK;
+    }
+    /* requestPause 是异步的：若流还在 PAUSING，requestStart 会返回 INVALID_STATE。
+     * 这里等状态落到 PAUSED（最多 50ms，一般 <1ms），避免首下播放被吞。 */
+    if (st == AAUDIO_STREAM_STATE_PAUSING || st == AAUDIO_STREAM_STATE_STOPPING) {
+        aaudio_stream_state_t next = st;
+        AAudioStream_waitForStateChange(e->stream, st, &next, 50LL * 1000 * 1000);
+        st = next;
+        if (st == AAUDIO_STREAM_STATE_STARTED || st == AAUDIO_STREAM_STATE_STARTING) {
+            return AAUDIO_OK;
+        }
+    }
+    aaudio_result_t r = AAudioStream_requestStart(e->stream);
+    if (r != AAUDIO_OK) {
+        LOGE("AAudio requestStart failed: %d state=%d", r, st);
+    }
+    return (jint) r;
 }
 
 JNIEXPORT jint JNICALL

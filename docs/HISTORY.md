@@ -67,6 +67,31 @@
 - `lintDebug` **0 errors / 0 warnings / 0 hints（No issues found.）**；release 三包正常；主包 ≈412 KB；JNI 35 个符号。
 - 未做：真机 USB 复验、正式签名/AAB、完整无障碍、AGP 9/Gradle 9/Kotlin 2.5 实际升级（离线阻塞）。
 
+### 6.0.0 修订（独占暂停恢复 + 纸白纤维纸面）
+
+**独占播放：暂停后第一下播放被吞的排查与修复**
+
+对暂停/恢复全链路排查后，定位并修掉了几处会导致"点两次才能播"的竞态：
+
+- `PcmEngine.play()` 在输出尚未建好（首播 / 切独占重建中）时，原来会误判为"输出已释放"并触发 `onFail` 拆掉引擎；现在只要解码线程还活着就保持 `playing=true`，由解码线程建好输出后直接开播。只有线程确实已退出才报输出已释放。
+- `Player.startPcm` 的 `onReady` 原本按创建时的 `play` 参数暂停引擎，会覆盖用户在输出就绪前按下的播放；改为检查引擎当前 `isPlaying`，用户已点播放时不再按回去。
+- AAudio 独占恢复：`requestPause` 异步迁移期间调用 `requestStart` 会返回 `INVALID_STATE` 且返回值被忽略；原生层现在等待 `PAUSING→PAUSED`（最多 50ms）并记录错误，Kotlin 侧失败后 60ms 再补一次 `start`。
+- UAC 恢复：`nativePause(false)` 先广播环形缓冲条件变量，避免写线程继续睡到下一次 10ms 超时；`PcmEngine.play()` 先 `usbSink.resume()` 再启动 `KeepAlive`，让声音先恢复。
+- 输出看门狗：暂停/恢复时清空 `lastFramesSeen/lastFramesAt/lastWatchAt/nudgedAt`，不再拿暂停前的旧时间戳在恢复瞬间补发一次 pause/resume。
+- 音频焦点：重新申请焦点后 600ms 内的迟到瞬时失焦回调忽略（此前会立刻把刚恢复的播放再暂停），并在用户播放分支清掉 `pausedByFocus`。
+
+**纸白主题：从纯白改为暖象牙纤维纸面**
+
+- 纸底 `PAPER` 由 `#FFFFFF` 改为暖象牙 `#F1EBDD`，卡片/铭牌 `SURFACE #F8F3E8`、凹槽 `SUNKEN #E9E1D1`、纸边 `HAIRLINE #DDD2BE` / `STROKE #D2C5AF`，保留对比度自动校正。
+- 页面底纹：256px 无缝平铺的 `paperTile`（低频云斑 + 细颗粒 + 300 条低透明短纤维 + 纸浆杂点），`steelPlate` 在纸白下返回 `BitmapDrawable`；卡片/铭牌用同系列「纸面」BitmapShader 叠出略亮的独立纸张，并补顶边暖白高光。
+- 标题栏/底部页签在纸白主题下透出宿主纸纹，只保留发丝线；凹槽改为更深的暖色内嵌，设置页也改用纸纹背景。
+- 新增 `PaperThemeTest`（色温/层次/底纹亮度差）与 `PaperTexturePreviewTest`（Robolectric NATIVE 出图 `/tmp/skeuo-preview/paper/4_纸纹_唱机.png`、`5_纸纹_设置.png`）；`PcmResumeTest` 覆盖初始化中播放、无输出失败、看门狗重置。
+
+### 验证（修订后）
+
+- JVM 测试 **285 / 285** 通过（debug + release）；`lintDebug` 仍为 `No issues found.`。
+- release 三包正常；主包 ≈413 KB、universal ≈526 KB；JNI 35 个符号、16 KB 对齐、debug 签名。
+
 ## 5.7.0（设计系统冻结与内容页统一）
 
 按 5.7 视觉方案动工：不重排主布局，先把组件状态、空/错态、登录方式和仪表信息收进同一套系统。

@@ -932,7 +932,16 @@ JNIEXPORT void JNICALL
 Java_com_skeuo_music_player_UsbDac_nativePause(JNIEnv *env, jobject thiz, jlong h, jboolean paused) {
     Sink *s = (Sink *) (intptr_t) h;
     if (!s) return;
-    s->paused = paused ? 1 : 0;
+    int p = paused ? 1 : 0;
+    int was = s->paused;
+    s->paused = p;
+    /* 从暂停恢复时叫醒可能还卡在环形缓冲满等待里的写线程；worker 读空缓冲后会
+     * broadcast，但恢复瞬间先醒一次，避免第一包拖到下一个 10ms 超时。 */
+    if (!p && was) {
+        pthread_mutex_lock(&s->m);
+        pthread_cond_broadcast(&s->cv);
+        pthread_mutex_unlock(&s->m);
+    }
 }
 
 JNIEXPORT void JNICALL

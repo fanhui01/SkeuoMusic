@@ -83,7 +83,7 @@ class SettingsPage(private val host: MainActivity) : LinearLayout(host), SkeuoPa
 
     init {
         orientation = VERTICAL
-        background = if (Skin.aqua) Skin.steelPlate(host) else android.graphics.drawable.ColorDrawable(Skin.PAPER)
+        background = Skin.steelPlate(host)
         setPadding(dp(16f), 0, dp(16f), 0)
         // 标题与返回都在顶部标题条上（NavBar），页面里直接进内容，不再叠第二层"设置"
         addView(buildScroll(), LayoutParams(LayoutParams.MATCH_PARENT, 0, 1f))

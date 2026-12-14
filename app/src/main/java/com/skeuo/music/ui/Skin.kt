@@ -9,6 +9,7 @@ import android.graphics.PixelFormat
 import android.graphics.RadialGradient
 import android.graphics.Rect
 import android.graphics.RectF
+import android.graphics.BitmapShader
 import android.graphics.Shader
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.ColorDrawable
@@ -222,26 +223,27 @@ object Skin {
         get() = when {
             dark -> 0xFF12151A.toInt()
             aqua -> 0xFFC9CACD.toInt()
-            else -> 0xFFFFFFFF.toInt()
+            // 纸白：暖象牙纸底，不再是刺眼的纯白 #FFFFFF
+            else -> 0xFFF1EBDD.toInt()
         }
     /** 卡片/凹槽面 */
     val SURFACE: Int
         get() = when {
             dark -> 0xFF1C2027.toInt()
             aqua -> 0xFFF3F4F6.toInt()
-            else -> 0xFFF7F8F9.toInt()
+            else -> 0xFFF8F3E8.toInt()
         }
     val HAIRLINE: Int
         get() = when {
             dark -> 0xFF2E333C.toInt()
             aqua -> 0xFFBFC2C8.toInt()
-            else -> 0xFFE9E9E9.toInt()
+            else -> 0xFFDDD2BE.toInt()
         }
     val STROKE: Int
         get() = when {
             dark -> 0xFF3A404A.toInt()
             aqua -> 0xFF9DA1A8.toInt()
-            else -> 0xFFE2E2E2.toInt()
+            else -> 0xFFD2C5AF.toInt()
         }
 
     /* 深色材质三件套：只用于 dark 分支，浅色主题返回等价的近白/透明，避免调用方分叉 */
@@ -251,7 +253,7 @@ object Skin {
         get() = when {
             dark -> 0xFF242A33.toInt()
             aqua -> 0xFFFBFCFD.toInt()
-            else -> 0xFFFFFFFF.toInt()
+            else -> 0xFFFCF9F2.toInt()
         }
 
     /** 下沉面：比 SURFACE 略暗，凹槽/输入槽/轨道底用 */
@@ -259,7 +261,7 @@ object Skin {
         get() = when {
             dark -> 0xFF101318.toInt()
             aqua -> 0xFFE1E4E8.toInt()
-            else -> 0xFFF1F2F3.toInt()
+            else -> 0xFFE9E1D1.toInt()
         }
 
     /** 冷白低透明度：深色下的顶边高光/内沿描边；浅色主题没有冷光语义，给透明 */
@@ -397,26 +399,57 @@ object Skin {
     }
 
     private val cache = HashMap<String, Drawable>()
+    private val shaderCache = HashMap<String, Shader>()
+
+    /** 纸面卡片/铭牌的纤维底纹 Shader（按主题缓存，只创建一次） */
+    private fun paperSheetShader(ctx: Context): Shader? {
+        if (UiFlags.flat) return null
+        shaderCache["paper_sheet"]?.let { return it }
+        val bmp = paperTile(256, 248f, 243f, 232f, 157)
+        val sh = BitmapShader(bmp, Shader.TileMode.REPEAT, Shader.TileMode.REPEAT)
+        shaderCache["paper_sheet"] = sh
+        return sh
+    }
+
+    /** 纸面填充：真机走纤维平铺，flat 预览退化为暖白纯色 */
+    private fun paperFill(c: Canvas, p: Paint, ctx: Context, rect: RectF, rad: Float, flatColor: Int) {
+        p.style = Paint.Style.FILL
+        val sh = paperSheetShader(ctx)
+        if (sh != null) {
+            p.shader = sh
+            p.color = 0xFFFFFFFF.toInt()
+        } else {
+            p.shader = null
+            p.color = flatColor
+        }
+        c.drawRoundRect(rect, rad, rad, p)
+        p.shader = null
+        p.style = Paint.Style.FILL
+    }
 
     /* ---------------- 平铺纹理 ---------------- */
 
     fun steelPlate(ctx: Context): Drawable =
         if (dark) ColorDrawable(PAPER)
-        else if (aqua) tile(ctx, "steel", 96) { steelTile(it) } else ColorDrawable(PAPER)
+        else if (aqua) tile(ctx, "steel", 96) { steelTile(it) }
+        else tile(ctx, "paper", 256) { paperTile(it, 241f, 235f, 221f, 113) }
 
     fun porcelain(ctx: Context): Drawable =
         if (dark) ColorDrawable(SURFACE)
-        else if (aqua) tile(ctx, "porcelain", 64) { porcelainTile(it) } else ColorDrawable(SURFACE)
+        else if (aqua) tile(ctx, "porcelain", 64) { porcelainTile(it) }
+        else tile(ctx, "paper", 256) { paperTile(it, 248f, 243f, 232f, 157) }
 
     fun aluminum(ctx: Context): Drawable =
         if (dark) ColorDrawable(PAPER)
-        else if (aqua) tile(ctx, "alu", 96) { aluminumTile(it) } else ColorDrawable(PAPER)
+        else if (aqua) tile(ctx, "alu", 96) { aluminumTile(it) }
+        else tile(ctx, "paper", 256) { paperTile(it, 241f, 235f, 221f, 113) }
 
     private fun tile(ctx: Context, key: String, size: Int, gen: (Int) -> Bitmap): Drawable =
         cache.getOrPut(key) {
             if (UiFlags.flat) {
                 ColorDrawable(
                     when (key) {
+                        "paper" -> PAPER
                         "porcelain" -> 0xFFF3F4F6.toInt()
                         "alu" -> 0xFFBFC2C8.toInt()
                         else -> 0xFFC9CACD.toInt()
@@ -432,6 +465,7 @@ object Skin {
     /** 换主题/系统夜间/强调色时清掉按主题缓存的纹理与派生色 */
     fun resetCache() {
         cache.clear()
+        shaderCache.clear()
         modeCache = -1
         accentCache = Int.MIN_VALUE
         resetTints()
@@ -485,13 +519,16 @@ object Skin {
         if (!aqua) {
             val rect = rectOf(r, dp(0.5f).toFloat())
             val rad = dp(radius).toFloat()
-            p.style = Paint.Style.FILL
-            p.color = PAPER
-            c.drawRoundRect(rect, rad, rad, p)
+            // 略亮于纸底的独立纸张：带纤维底纹 + 暖色纸边，不再是一块纯白描边
+            paperFill(c, p, ctx, rect, rad, SURFACE)
             p.style = Paint.Style.STROKE
             p.strokeWidth = dp(1f).toFloat()
             p.color = HAIRLINE
             c.drawRoundRect(rect, rad, rad, p)
+            // 顶边一道极淡暖白高光，给纸张一点厚度
+            p.color = 0x66FFFFFF
+            p.strokeWidth = dp(1f).toFloat()
+            c.drawLine(rect.left + rad, rect.top + dp(0.5f), rect.right - rad, rect.top + dp(0.5f), p)
             p.style = Paint.Style.FILL
             return@SimpleDrawable
         }
@@ -542,12 +579,10 @@ object Skin {
         if (!aqua) {
             val rect = rectOf(r, dp(0.5f).toFloat())
             val rad = dp(radius).toFloat()
-            p.style = Paint.Style.FILL
-            p.color = PAPER
-            c.drawRoundRect(rect, rad, rad, p)
+            paperFill(c, p, ctx, rect, rad, SURFACE)
             p.style = Paint.Style.STROKE
             p.strokeWidth = dp(1f).toFloat()
-            p.color = HAIRLINE
+            p.color = STROKE
             c.drawRoundRect(rect, rad, rad, p)
             p.style = Paint.Style.FILL
             return@SimpleDrawable
@@ -594,7 +629,7 @@ object Skin {
             val rect = rectOf(r, dp(0.5f).toFloat())
             val rad = dp(radius).toFloat()
             p.style = Paint.Style.FILL
-            p.color = SURFACE
+            p.color = SUNKEN
             c.drawRoundRect(rect, rad, rad, p)
             p.style = Paint.Style.STROKE
             p.strokeWidth = dp(1f).toFloat()
@@ -641,8 +676,7 @@ object Skin {
         }
         if (!aqua) {
             return SimpleDrawable { c, p, r ->
-                p.color = PAPER
-                c.drawRect(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.bottom.toFloat(), p)
+                // 透明底：直接露出页面纸纹，只补一条暖色发丝线
                 p.color = HAIRLINE
                 c.drawRect(r.left.toFloat(), r.top.toFloat(), r.right.toFloat(), r.top + dp(1f).toFloat(), p)
             }
@@ -672,6 +706,58 @@ object Skin {
         RectF(r.left + pad, r.top + pad, r.right - pad, r.bottom - pad)
 
     /* ---------------- 噪声与纹理生成 ---------------- */
+
+    /**
+     * 纸面平铺纹理：暖象牙底 + 低频云斑 + 细颗粒 + 少量短纤维/纸屑。
+     * 尺寸小（128px）且按主题缓存，平铺后没有明显接缝，功耗可以忽略。
+     */
+    private fun paperTile(n: Int, r: Float, g: Float, b: Float, seed: Int): Bitmap {
+        val coarse = noise(n, n, 16, seed)
+        val fine = noise(n, n, 2, seed + 17)
+        val px = IntArray(n * n)
+        for (i in px.indices) {
+            val v = (coarse[i] - 0.5f) * 3.8f + (fine[i] - 0.5f) * 5.4f
+            px[i] = argb(r + v, g + v * 0.96f, b + v * 0.88f)
+        }
+        val rnd = Random(seed.toLong() * 131L + 7L)
+        // 短纤维：方向和明暗随机，轻微改变局部色值，像棉浆纸里的纤维
+        for (k in 0 until 300) {
+            val x0 = rnd.nextFloat() * n
+            val y0 = rnd.nextFloat() * n
+            val len = 3f + rnd.nextFloat() * 11f
+            val ang = rnd.nextFloat() * 6.2831855f
+            val dx = Math.cos(ang.toDouble()).toFloat() * len
+            val dy = Math.sin(ang.toDouble()).toFloat() * len
+            val light = rnd.nextInt(100) < 42
+            val a = 6 + rnd.nextInt(10)
+            val fr = if (light) 255 else 142
+            val fg = if (light) 250 else 122
+            val fb = if (light) 240 else 94
+            val steps = (len * 2f).toInt().coerceAtLeast(3)
+            for (sIdx in 0..steps) {
+                val t = sIdx.toFloat() / steps
+                val xi = (((x0 + dx * t) % n) + n).toInt() % n
+                val yi = (((y0 + dy * t) % n) + n).toInt() % n
+                val idx = yi * n + xi
+                px[idx] = paperBlend(px[idx], fr, fg, fb, a)
+            }
+        }
+        // 零星纸浆杂点
+        for (k in 0 until 80) {
+            val idx = rnd.nextInt(n) * n + rnd.nextInt(n)
+            px[idx] = if (rnd.nextBoolean()) paperBlend(px[idx], 128, 110, 82, 16)
+            else paperBlend(px[idx], 255, 253, 246, 18)
+        }
+        return bitmap(px, n)
+    }
+
+    private fun paperBlend(base: Int, r: Int, g: Int, b: Int, a: Int): Int {
+        val ia = 255 - a
+        val rr = (((base shr 16) and 0xFF) * ia + r * a) / 255
+        val gg = (((base shr 8) and 0xFF) * ia + g * a) / 255
+        val bb = ((base and 0xFF) * ia + b * a) / 255
+        return 0xFF000000.toInt() or (rr shl 16) or (gg shl 8) or bb
+    }
 
     private fun steelTile(n: Int): Bitmap {
         val fine = noise(n, n, 3, 23)

@@ -5,7 +5,7 @@
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.2-7F52FF?logo=kotlin&logoColor=white)
 ![Android](https://img.shields.io/badge/Android-8.0%2B%20(API%2026)-3DDC84?logo=android&logoColor=white)
 ![License](https://img.shields.io/badge/License-MIT-blue)
-![APK](https://img.shields.io/badge/APK-~412%20KB-brightgreen)
+![APK](https://img.shields.io/badge/APK-~413%20KB-brightgreen)
 
 **SkeuoMusic（唱机）** 是一个从零手写的第三方网易云音乐安卓客户端：银灰拟物 UI、真实唱盘手势、
 自研 FLAC 解码，以及一套直接接管 USB DAC 的 **UAC bit-perfect 直出通道**。
@@ -24,9 +24,9 @@ Release 主包（arm64-v8a）约 **412 KB**，已开启 R8 full mode、资源收
 |---|---|
 | ![深色设置](docs/screenshots/settings_dark.png) | ![平板](docs/screenshots/player_tablet.png) |
 
-| 专辑页 |
-|---|
-| ![专辑](docs/screenshots/album.png) |
+| 专辑页 | 纸白（纤维纸面） |
+|---|---|
+| ![专辑](docs/screenshots/album.png) | ![纸白](docs/screenshots/paper.png) |
 
 > 截图由 Robolectric 在 JVM 上直接渲染真实 View 树得到（`UiPreviewTest` / `VisualMatrixTest`），
 > 不是后期合成的效果图。
@@ -39,7 +39,7 @@ Release 主包（arm64-v8a）约 **412 KB**，已开启 R8 full mode、资源收
 - **擦洗时放真实音乐**：正转正放、反转倒放，速度跟手；直出 / 独占通道同样出声。
 - **机械细节**：唱针随音槽由外圈移到内圈，暂停抬臂、播放落针，转盘带惯性启停；唱盘盘体与音槽预渲染为 Bitmap。
 - **多尺寸适配**：320dp 紧凑屏、常规竖屏、横屏双栏、平板都重新排布；支持深色模式与「减少动效」。
-- **三套皮肤**：银灰金属 + 绿屏（默认）、灰蓝 Aqua、纸白 + 黑胶；强调色可切换并自动保证对比度。
+- **三套皮肤**：银灰金属 + 绿屏（默认）、灰蓝 Aqua、纸白 + 黑胶（暖象牙纤维纸面，平铺云斑与短纤维纹理）；强调色可切换并自动保证对比度。
 - **系统级控制**：锁屏 / 通知栏媒体控制、耳机拔出暂停、来电与音频焦点处理、后台播放前台服务。
 
 ### 音频与 Bit-perfect 直出
@@ -66,11 +66,11 @@ Release 主包（arm64-v8a）约 **412 KB**，已开启 R8 full mode、资源收
 ### 工程
 
 - **零第三方运行时依赖**，Kotlin 2.2 + 原生 C++。
-- **应用体积**：Release 主包 ≈ 412 KB（arm64-v8a），universal ≈ 524 KB。
+- **应用体积**：Release 主包 ≈ 413 KB（arm64-v8a），universal ≈ 526 KB。
 - **安全**：Cookie 使用 AndroidKeyStore AES-GCM 加密存储（旧明文自动迁移，Keystore 不可用时回退明文）；
   请求日志脱敏；备份规则显式排除全部域。
 - **资源化**：431 条用户可见文案已全部抽到 `res/values/strings_*.xml`，无硬编码界面文本。
-- **质量门禁**：279 个 JVM / Robolectric 测试通过，`lintDebug` 为 `No issues found.`。
+- **质量门禁**：285 个 JVM / Robolectric 测试通过，`lintDebug` 为 `No issues found.`。
 - **16 KB 页对齐**：原生库显式 `-Wl,-z,max-page-size=16384`，兼容 Android 15+ 16 KB 页设备。
 
 已刻意砍掉：歌单管理、私信、动态、云盘、MV……只保留听歌真正需要的东西。
@@ -103,7 +103,7 @@ cd SkeuoMusic
 export JAVA_HOME=/path/to/jdk17
 export ANDROID_HOME=/path/to/android-sdk
 
-./gradlew test                  # 279 个 JVM / Robolectric 测试
+./gradlew test                  # 285 个 JVM / Robolectric 测试
 ./gradlew lintDebug             # 0 errors, 0 warnings
 ./gradlew assembleRelease       # 三份 Release APK
 ```
@@ -112,8 +112,8 @@ export ANDROID_HOME=/path/to/android-sdk
 
 | 产物 | 说明 |
 |---|---|
-| `app-arm64-v8a-release.apk` | 主包，只带 64 位原生库（≈ 412 KB） |
-| `app-universal-release.apk` | 通用包，arm64-v8a + armeabi-v7a（≈ 524 KB） |
+| `app-arm64-v8a-release.apk` | 主包，只带 64 位原生库（≈ 413 KB） |
+| `app-universal-release.apk` | 通用包，arm64-v8a + armeabi-v7a（≈ 526 KB） |
 | `app-armeabi-v7a-release.apk` | 纯 32 位包，一般不需要 |
 
 `test` 中的 `UiPreviewTest` / `VisualMatrixTest` 会把真实渲染截图写到 `/tmp/skeuo-preview/`，方便检查不同尺寸与深色主题。
@@ -150,7 +150,7 @@ SkeuoMusic/
 │   │   ├── util/               Download · LocalLibrary · Prefs · CookieCipher · Qr · BugLog …
 │   │   └── cpp/                usbdac.cpp（iso URB 直推）· aaudio_out.cpp · 内置解码器
 │   ├── src/main/res/           字符串资源（values/strings_*.xml）、图标、主题
-│   └── src/test/               279 个 JVM / Robolectric 测试与截图矩阵
+│   └── src/test/               285 个 JVM / Robolectric 测试与截图矩阵
 ├── docs/
 │   ├── HISTORY.md              版本迭代与缺陷修复记录
 │   ├── DESIGN-5.7.md           视觉设计规范（银盐唱机）
